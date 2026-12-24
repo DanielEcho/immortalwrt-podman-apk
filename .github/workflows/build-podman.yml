@@ -17,33 +17,32 @@ jobs:
       - name: Install build deps
         run: |
           sudo apt update
-          sudo apt install -y build-essential zstd curl wget tar
+          sudo apt install -y build-essential clang flex bison gawk gettext \
+            git libncurses-dev libssl-dev python3 rsync unzip zlib1g-dev \
+            file wget curl zstd pkg-config libelf-dev
 
-      - name: Setup SDK and Go 1.26.12
+      - name: Clone ImmortalWrt v25.12.0
         run: |
-          curl -fsSL "https://downloads.immortalwrt.org/releases/25.12.0/targets/rockchip/armv8/immortalwrt-sdk-25.12.0-rockchip-armv8_gcc-14.3.0_musl.Linux-x86_64.tar.zst" \
-            | tar --zstd -xf -
-          mv immortalwrt-sdk-* sdk
-          mkdir -p sdk/staging_dir/hostpkg/lib/go-1.26
-          curl -fsSL https://go.dev/dl/go1.26.12.linux-amd64.tar.gz \
-            | tar -C sdk/staging_dir/hostpkg/lib/go-1.26 --strip-components=1 -xz
-          sdk/staging_dir/hostpkg/lib/go-1.26/bin/go version
-          cd sdk
+          git clone -b v25.12.0 --depth 1 https://github.com/immortalwrt/immortalwrt.git
+          cd immortalwrt
           ./scripts/feeds update -a
           ./scripts/feeds install -a
+          cat > .config <<'EOF'
+          CONFIG_TARGET_rockchip=y
+          CONFIG_TARGET_rockchip_armv8=y
+          CONFIG_TARGET_rockchip_armv8_DEVICE_friendlyarm_nanopi-r4s=y
+          # CONFIG_ALL is not set
+          EOF
+          make defconfig
 
       - name: Apply patch
         run: |
-          cp "$GITHUB_WORKSPACE/patch/Makefile" sdk/feeds/packages/utils/podman/Makefile
-          cp "$GITHUB_WORKSPACE/patch/podman-remote.sh" sdk/feeds/packages/utils/podman/files/podman-remote.sh
-          chmod +x sdk/feeds/packages/utils/podman/files/podman-remote.sh
-          cat > sdk/.config <<'EOF'
-          CONFIG_HAVE_DOT_CONFIG=y
-          # CONFIG_ALL is not set
-          EOF
+          cp "$GITHUB_WORKSPACE/patch/Makefile" immortalwrt/feeds/packages/utils/podman/Makefile
+          cp "$GITHUB_WORKSPACE/patch/podman-remote.sh" immortalwrt/feeds/packages/utils/podman/files/podman-remote.sh
+          chmod +x immortalwrt/feeds/packages/utils/podman/files/podman-remote.sh
 
       - name: Download source, fill hash and compile
-        working-directory: sdk
+        working-directory: immortalwrt
         run: |
           mkdir -p dl
           curl -fL --retry 3 -o dl/podman-5.8.11.tar.gz \
@@ -51,11 +50,15 @@ jobs:
           HASH=$(sha256sum dl/podman-5.8.11.tar.gz | awk '{print $1}')
           echo "PKG_HASH=$HASH"
           sed -i "s/^PKG_HASH:=.*/PKG_HASH:=$HASH/" feeds/packages/utils/podman/Makefile
-          make -j2 package/feeds/packages/podman/compile V=s
+          if ! make -j2 package/feeds/packages/podman/compile V=s 2>&1 | tee build.log; then
+            echo "=== ERROR LINES ==="
+            grep -nE 'Error|error:|No such file|undefined reference|cannot find|failed' build.log | tail -40
+            exit 1
+          fi
 
       - name: Upload apk
         uses: actions/upload-artifact@v4
         with:
           name: podman-5.8.11-aarch64
-          path: sdk/bin/packages/aarch64_generic/base/podman_*.apk
+          path: immortalwrt/bin/packages/aarch64_generic/base/podman_*.apk
           if-no-files-found: error
