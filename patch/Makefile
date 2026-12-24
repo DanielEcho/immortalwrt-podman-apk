@@ -4,12 +4,12 @@ PKG_NAME:=podman
 PKG_VERSION:=5.8.11
 PKG_RELEASE:=1
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
-PKG_SOURCE_URL:=https://github.com/containers/podman/archive/v$(PKG_VERSION)
+PKG_SOURCE_URL:=https://github.com/podman-container-tools/podman/archive/v$(PKG_VERSION)
 PKG_HASH:=0
 PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Oskari Rauta
-PKG_BUILD_DEPENDS:=protobuf/host btrfs-progs
+PKG_BUILD_DEPENDS:=protobuf/host libseccomp
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=no-mips16
 PKG_INSTALL:=1
@@ -36,7 +36,7 @@ define Package/podman
  CATEGORY:=Utilities
  TITLE:=Podman
  URL:=https://podman.io
- DEPENDS:=$(GO_ARCH_DEPENDS) +conmon +libgpgme +libseccomp +nsenter \
+ DEPENDS:=$(GO_ARCH_DEPENDS) +conmon +libseccomp +nsenter \
   +zoneinfo-simple +kmod-veth +slirp4netns +netavark +aardvark-dns \
   +catatonit +crun +PODMAN_SELINUX_SUPPORT:libselinux
 endef
@@ -61,7 +61,7 @@ define Package/podman/conffiles
 /etc/containers/networks/podman.json
 endef
 
-GO_PKG_TAGS:=seccomp exclude_graphdriver_devicemapper apparmor
+GO_PKG_TAGS:=seccomp exclude_graphdriver_devicemapper exclude_graphdriver_btrfs containers_image_openpgp
 ifdef CONFIG_PODMAN_SELINUX_SUPPORT
  GO_PKG_TAGS+= selinux
 endif
