@@ -43,7 +43,7 @@ jobs:
         run: |
           mkdir -p dl
           curl -fL --retry 3 -o dl/podman-5.8.11.tar.gz \
-            https://github.com/containers/podman/archive/v5.8.11.tar.gz
+            https://github.com/podman-container-tools/podman/archive/v5.8.11.tar.gz
           HASH=$(sha256sum dl/podman-5.8.11.tar.gz | awk '{print $1}')
           echo "PKG_HASH=$HASH"
           sed -i "s/^PKG_HASH:=.*/PKG_HASH:=$HASH/" feeds/packages/utils/podman/Makefile
@@ -55,4 +55,3 @@ jobs:
           name: podman-5.8.11-aarch64
           path: sdk/bin/packages/aarch64_generic/base/podman_*.apk
           if-no-files-found: error
-
