@@ -37,6 +37,8 @@ jobs:
           cp "$GITHUB_WORKSPACE/patch/Makefile" sdk/feeds/packages/utils/podman/Makefile
           cp "$GITHUB_WORKSPACE/patch/podman-remote.sh" sdk/feeds/packages/utils/podman/files/podman-remote.sh
           chmod +x sdk/feeds/packages/utils/podman/files/podman-remote.sh
+          touch sdk/.config
+          echo 'CONFIG_HAVE_DOT_CONFIG=y' >> sdk/.config
 
       - name: Download source, fill hash and compile
         working-directory: sdk
