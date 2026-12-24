@@ -36,9 +36,9 @@ define Package/podman
  CATEGORY:=Utilities
  TITLE:=Podman
  URL:=https://podman.io
- DEPENDS:=$(GO_ARCH_DEPENDS) +conmon +libseccomp +nsenter \
-  +zoneinfo-simple +kmod-veth +slirp4netns +netavark +aardvark-dns \
-  +catatonit +crun +PODMAN_SELINUX_SUPPORT:libselinux
+ DEPENDS:=$(GO_ARCH_DEPENDS) conmon libseccomp nsenter \
+  zoneinfo-simple kmod-veth slirp4netns netavark aardvark-dns \
+  catatonit crun +PODMAN_SELINUX_SUPPORT:libselinux
 endef
 
 define Package/podman/description
