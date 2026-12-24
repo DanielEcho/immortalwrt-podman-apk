@@ -51,15 +51,23 @@ jobs:
           HASH=$(sha256sum dl/podman-5.8.11.tar.gz | awk '{print $1}')
           echo "PKG_HASH=$HASH"
           sed -i "s/^PKG_HASH:=.*/PKG_HASH:=$HASH/" feeds/packages/utils/podman/Makefile
-          if ! make -j2 package/feeds/packages/podman/compile V=s 2>&1 | tee build.log; then
+          if ! make -j2 DEVELOPER=1 package/feeds/packages/podman/compile V=s 2>&1 | tee build.log; then
             echo "=== ERROR LINES ==="
             grep -nE 'Error|error:|No such file|undefined reference|cannot find|failed' build.log | tail -40
             exit 1
           fi
+          find bin -name 'podman*.apk' -print
+          test -n "$(find bin -name 'podman*.apk' -print -quit)"
+
+      - name: Collect apk
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/artifact"
+          find immortalwrt/bin -name 'podman*.apk' -exec cp {} "$GITHUB_WORKSPACE/artifact/" \;
+          ls -lh "$GITHUB_WORKSPACE/artifact/"
 
       - name: Upload apk
         uses: actions/upload-artifact@v4
         with:
           name: podman-5.8.11-aarch64
-          path: immortalwrt/bin/packages/aarch64_generic/base/podman_*.apk
+          path: artifact/podman*.apk
           if-no-files-found: error
