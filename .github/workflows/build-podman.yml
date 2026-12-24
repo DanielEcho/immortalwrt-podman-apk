@@ -18,8 +18,9 @@ jobs:
         run: |
           sudo apt update
           sudo apt install -y build-essential clang flex bison gawk gettext \
-            git libncurses-dev libssl-dev python3 rsync unzip zlib1g-dev \
-            file wget curl zstd pkg-config libelf-dev
+            git libncurses-dev libssl-dev python3 python3-dev python3-setuptools \
+            python3-pyelftools swig rsync unzip zlib1g-dev file wget curl \
+            zstd pkg-config libelf-dev
 
       - name: Clone ImmortalWrt v25.12.0
         run: |
