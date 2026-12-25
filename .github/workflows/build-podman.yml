@@ -34,6 +34,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/patch/Makefile" immortalwrt/feeds/packages/utils/podman/Makefile
           cp "$GITHUB_WORKSPACE/patch/podman-remote.sh" immortalwrt/feeds/packages/utils/podman/files/podman-remote.sh
           chmod +x immortalwrt/feeds/packages/utils/podman/files/podman-remote.sh
+          grep -q "$(printf '\t')" immortalwrt/feeds/packages/utils/podman/Makefile
           cd immortalwrt
           cat > .config <<'EOF'
           CONFIG_TARGET_rockchip=y
