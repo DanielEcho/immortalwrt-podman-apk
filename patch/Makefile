@@ -79,17 +79,17 @@ MAKE_VARS += \
  BUILDTAGS="$(GO_PKG_TAGS)"
 
 define Build/Prepare
- $(call Build/Prepare/Default)
- $(eval $(call Download,default-registries))
- $(eval $(call Download,default-policy))
+	$(call Build/Prepare/Default)
+	$(eval $(call Download,default-registries))
+	$(eval $(call Download,default-policy))
 endef
 
 define Build/Compile
- $(call Build/Compile/Default,binaries)
+	$(call Build/Compile/Default,binaries)
 endef
 
 define Build/Install
- $(call Build/Compile/Default,install.bin)
+	$(call Build/Compile/Default,install.bin)
 endef
 
 ifneq ($(CONFIG_USE_MUSL),)
@@ -97,23 +97,23 @@ ifneq ($(CONFIG_USE_MUSL),)
 endif
 
 define Package/podman/install
- $(INSTALL_DIR) $(1)/usr/bin $(1)/usr/lib/podman
- $(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/podman $(1)/usr/bin/
- $(INSTALL_BIN) ./files/podman-remote.sh $(1)/usr/bin/podman-remote
- $(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/lib/podman/{rootlessport,quadlet} $(1)/usr/lib/podman/
- $(LN) podman $(1)/usr/bin/podmansh
- $(INSTALL_DIR) $(1)/etc/containers
- $(INSTALL_DATA) $(DL_DIR)/default-policy.json-362f70b056 $(1)/etc/containers/policy.json
- $(INSTALL_DATA) $(DL_DIR)/registries.fedora-da9a9c8778 $(1)/etc/containers/registries.conf
- $(INSTALL_DATA) $(PKG_BUILD_DIR)/vendor/go.podman.io/storage/storage.conf $(1)/etc/containers/storage.conf
- $(INSTALL_DATA) ./files/containers.conf $(1)/etc/containers/containers.conf
- $(INSTALL_DIR) $(1)/etc/containers/networks
- $(INSTALL_CONF) ./files/podman.json $(1)/etc/containers/networks
- $(INSTALL_DIR) $(1)/usr/share/containers
- $(INSTALL_DATA) $(PKG_BUILD_DIR)/vendor/go.podman.io/common/pkg/seccomp/seccomp.json $(1)/usr/share/containers/
- $(INSTALL_DIR) $(1)/etc/init.d
- $(INSTALL_BIN) ./files/podman.init $(1)/etc/init.d/podman
- $(SED) 's/driver = \"\"/driver = \"overlay\"/g' $(1)/etc/containers/storage.conf
+	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/lib/podman
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/podman $(1)/usr/bin/
+	$(INSTALL_BIN) ./files/podman-remote.sh $(1)/usr/bin/podman-remote
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/lib/podman/{rootlessport,quadlet} $(1)/usr/lib/podman/
+	$(LN) podman $(1)/usr/bin/podmansh
+	$(INSTALL_DIR) $(1)/etc/containers
+	$(INSTALL_DATA) $(DL_DIR)/default-policy.json-362f70b056 $(1)/etc/containers/policy.json
+	$(INSTALL_DATA) $(DL_DIR)/registries.fedora-da9a9c8778 $(1)/etc/containers/registries.conf
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/vendor/go.podman.io/storage/storage.conf $(1)/etc/containers/storage.conf
+	$(INSTALL_DATA) ./files/containers.conf $(1)/etc/containers/containers.conf
+	$(INSTALL_DIR) $(1)/etc/containers/networks
+	$(INSTALL_CONF) ./files/podman.json $(1)/etc/containers/networks
+	$(INSTALL_DIR) $(1)/usr/share/containers
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/vendor/go.podman.io/common/pkg/seccomp/seccomp.json $(1)/usr/share/containers/
+	$(INSTALL_DIR) $(1)/etc/init.d
+	$(INSTALL_BIN) ./files/podman.init $(1)/etc/init.d/podman
+	$(SED) 's/driver = \"\"/driver = \"overlay\"/g' $(1)/etc/containers/storage.conf
 endef
 
 $(eval $(call BuildPackage,podman))
