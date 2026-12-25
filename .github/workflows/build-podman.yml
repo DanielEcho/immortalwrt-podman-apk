@@ -28,19 +28,22 @@ jobs:
           cd immortalwrt
           ./scripts/feeds update -a
           ./scripts/feeds install -a
+
+      - name: Apply patch and configure
+        run: |
+          cp "$GITHUB_WORKSPACE/patch/Makefile" immortalwrt/feeds/packages/utils/podman/Makefile
+          cp "$GITHUB_WORKSPACE/patch/podman-remote.sh" immortalwrt/feeds/packages/utils/podman/files/podman-remote.sh
+          chmod +x immortalwrt/feeds/packages/utils/podman/files/podman-remote.sh
+          cd immortalwrt
           cat > .config <<'EOF'
           CONFIG_TARGET_rockchip=y
           CONFIG_TARGET_rockchip_armv8=y
           CONFIG_TARGET_rockchip_armv8_DEVICE_friendlyarm_nanopi-r4s=y
           # CONFIG_ALL is not set
+          CONFIG_PACKAGE_podman=y
           EOF
           make defconfig
-
-      - name: Apply patch
-        run: |
-          cp "$GITHUB_WORKSPACE/patch/Makefile" immortalwrt/feeds/packages/utils/podman/Makefile
-          cp "$GITHUB_WORKSPACE/patch/podman-remote.sh" immortalwrt/feeds/packages/utils/podman/files/podman-remote.sh
-          chmod +x immortalwrt/feeds/packages/utils/podman/files/podman-remote.sh
+          grep -E 'CONFIG_PACKAGE_podman=|CONFIG_PACKAGE_(conmon|crun|libseccomp|libquadmath|netavark|aardvark-dns)=' .config || true
 
       - name: Download source, fill hash and compile
         working-directory: immortalwrt
@@ -52,7 +55,7 @@ jobs:
           HASH=$(sha256sum dl/podman-5.8.11.tar.gz | awk '{print $1}')
           echo "PKG_HASH=$HASH"
           sed -i "s/^PKG_HASH:=.*/PKG_HASH:=$HASH/" feeds/packages/utils/podman/Makefile
-          if ! make -j2 DEVELOPER=1 package/feeds/packages/podman/compile V=s 2>&1 | tee build.log; then
+          if ! make -j2 package/feeds/packages/podman/compile V=s 2>&1 | tee build.log; then
             echo "=== ERROR LINES ==="
             grep -nE 'Error|error:|No such file|undefined reference|cannot find|failed' build.log | tail -40
             exit 1
